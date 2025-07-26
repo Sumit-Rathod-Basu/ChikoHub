@@ -4,6 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 //import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 //import org.springframework.web.client.RestTemplate;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.scheduling.annotation.Scheduled;
 
 import orderservice.orderservice.Repository.OrderRepo;
 import orderservice.orderservice.client.OrderClient;
@@ -40,8 +43,18 @@ public class OrderService {
          return new Orderresponse(orderdto,response);
         //return new Orderresponse(orderdto,response.getBody()); // This should ideally save the order to the database and return the saved entity
     }
+
+    @Cacheable(value = "orders",unless = "#result == null")
     public Orderdto getOrderById(Long id) {
         Ordermodel orderModel = orderRepository.findById(id).orElse(null);
         return userConversion.toDto(orderModel);
+    }
+
+   // @Scheduled(fixedRate =600000 )
+    @Scheduled(cron = "0 0/1 * * * ?") // Every minute
+   @CacheEvict(value = "orders", allEntries = true)
+    public void crearCache()
+    {
+        System.out.println("Cache  are cleared ");
     }
 }
